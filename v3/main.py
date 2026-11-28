@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -16,6 +15,7 @@ from posture.analyzer import analyze_posture
 from posture.profile_manager import save_profile, load_profile
 
 from ml.classifier import PostureClassifier
+from ml.prediction_smoother import PredictionSmoother
 
 
 MODEL_PATH = Path(__file__).parent / "models" / "movenet_thunder.tflite"
@@ -91,6 +91,9 @@ def main():
         classifier = PostureClassifier()
         print("Posture classifier loaded.")
 
+        smoother = PredictionSmoother(window_size=5)
+        print("Prediction smoother initialized.")
+
         print("\nCalibration references:")
         print(f"Neck: {calibration.neck_reference:.1f}")
         print(f"Arm:  {calibration.arm_reference:.1f}")
@@ -113,7 +116,8 @@ def main():
                 result = analyze_posture(pose, calibration)
 
                 if result.is_valid:
-                    prediction = classifier.predict(result.features)
+                    raw_prediction = classifier.predict(result.features)
+                    prediction = smoother.update(raw_prediction)
 
                     print("\n" + "=" * 40)
                     print(f"POSTURE: {prediction.label.upper()}")
