@@ -15,6 +15,8 @@ from posture.calibration_collector import CalibrationCollector
 from posture.analyzer import analyze_posture
 from posture.profile_manager import save_profile, load_profile
 
+from ml.classifier import PostureClassifier
+
 
 MODEL_PATH = Path(__file__).parent / "models" / "movenet_thunder.tflite"
 PROFILE_PATH = Path(__file__).parent / "data" / "profiles" / "default.json"
@@ -85,6 +87,9 @@ def main():
             pose_detector,
             camera
         )
+        
+        classifier = PostureClassifier()
+        print("Posture classifier loaded.")
 
         print("\nCalibration references:")
         print(f"Neck: {calibration.neck_reference:.1f}")
@@ -108,9 +113,25 @@ def main():
                 result = analyze_posture(pose, calibration)
 
                 if result.is_valid:
-                    print("\nPosture features:")
-                    for name, value in result.features.items():
-                        print(f"{name:24s}: {value:.3f}")
+                    prediction = classifier.predict(result.features)
+
+                    print("\n" + "=" * 40)
+                    print(f"POSTURE: {prediction.label.upper()}")
+                    print(
+                        f"Confidence: "
+                        f"{prediction.confidence * 100:.1f}%"
+                    )
+
+                    print("\nClass probabilities:")
+
+                    for label, probability in prediction.probabilities.items():
+                        print(
+                            f"{label:16s}: "
+                            f"{probability * 100:5.1f}%"
+                        )
+
+                    print("=" * 40)
+
                 else:
                     print(f"\nInvalid frame: {result.reason}")
 
