@@ -1,0 +1,32 @@
+{
+    "model_version": "1.0",
+    "model_type": "RandomForestClassifier",
+    "trained_at": "2026-11-28T13:06:42.560523-08:00",
+    "dataset": "posture_dataset_v1.csv",
+    "training_observations": 508,
+    "number_of_subjects": 3,
+    "number_of_sessions": 9,
+    "feature_columns": [
+        "neck_angle",
+        "arm_angle",
+        "head_angle",
+        "neck_deviation",
+        "arm_deviation",
+        "head_deviation"
+    ],
+    "class_labels": [
+        "neutral",
+        "forward_head",
+        "slouched"
+    ],
+    "model_parameters": {
+        "n_estimators": 200,
+        "random_state": 42,
+        "class_weight": "balanced"
+    },
+    "software_versions": {
+        "scikit_learn": "1.9.1",
+        "pandas": "3.1.1",
+        "joblib": "1.6.0"
+    }
+}

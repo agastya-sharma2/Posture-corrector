@@ -8,42 +8,27 @@ env/
 __pycache__/
 *.py[cod]
 
-# macOS
-.DS_Store
-
-# IDE
+# IDE and OS files
 .idea/
 .vscode/
+.DS_Store
 
 # Test and coverage files
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Temporary files
+# Temporary files and logs
 *.log
 *.tmp
 
-# Local data
-v3/data/*.csv
-v3/data/*.json
+# Local participant data and collected datasets
+v3/data/profiles/
+v3/data/datasets/*.csv
+v3/data/test/
 
-# Local training artifacts
-v3/ml/models/*.pkl
-
-# Generated debug images
+# Temporary debug images
+v3/calibration_debug.jpg
 v3/capture.jpg
-
-# Python cache
-__pycache__/
-*.py[cod]
-
-# Personal calibration profiles
-data/profiles/
-
-# Collected datasets
-data/datasets/*.csv
-
-# Temporary hardware tests
-data/test/
-test_collection.py
+v3/debug_*.jpg
+v3/test.jpg
