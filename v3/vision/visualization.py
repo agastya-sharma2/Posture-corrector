@@ -26,6 +26,7 @@ def draw_selected_landmarks(
     frame: np.ndarray,
     keypoints: np.ndarray,
     confidence_threshold: float = 0.25,
+    show_labels: bool = False,
 ) -> np.ndarray:
     """
     Draw our six selected MoveNet landmarks and their connections.
@@ -131,17 +132,18 @@ def draw_selected_landmarks(
             thickness=-1,
         )
 
-        label = f"{name}: {confidence:.2f}"
+        if show_labels:
+            label = f"{name}: {confidence:.2f}"
 
-        cv2.putText(
-            annotated,
-            label,
-            (x + 8, y - 8),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.4,
-            color,
-            thickness=1,
-            lineType=cv2.LINE_AA,
-        )
+            cv2.putText(
+                annotated,
+                label,
+                (x + 8, y - 8),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.4,
+                color,
+                thickness=1,
+                lineType=cv2.LINE_AA,
+            )
 
     return annotated

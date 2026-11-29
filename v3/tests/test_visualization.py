@@ -83,3 +83,21 @@ def test_invalid_confidence_threshold_raises_value_error():
             keypoints,
             confidence_threshold=1.5,
         )
+
+def test_labels_can_be_enabled():
+    frame = create_frame()
+    keypoints = create_keypoints()
+
+    without_labels = draw_selected_landmarks(
+        frame,
+        keypoints,
+        show_labels=False,
+    )
+
+    with_labels = draw_selected_landmarks(
+        frame,
+        keypoints,
+        show_labels=True,
+    )
+
+    assert np.any(with_labels != without_labels)

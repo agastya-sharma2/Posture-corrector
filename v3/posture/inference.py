@@ -18,6 +18,8 @@ from posture.profile_manager import save_profile, load_profile
 from ml.classifier import PostureClassifier
 from ml.prediction_smoother import PredictionSmoother
 
+from vision.visualization import draw_selected_landmarks
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -144,6 +146,12 @@ class PostureInference:
         frame = self.camera.capture_frame()
         landmarks = self.pose_detector.detect(frame)
 
+        annotated_frame = draw_selected_landmarks(
+            frame,
+            landmarks,
+            confidence_threshold=CONFIDENCE_THRESHOLD,
+        )
+
         pose = PoseLandmarks(
             keypoints=landmarks,
             image_width=frame.shape[1],
@@ -159,6 +167,7 @@ class PostureInference:
                 "reason": analysis.reason,
                 "prediction": None,
                 "features": None,
+                "frame": annotated_frame,
             }
 
         raw_prediction = self.classifier.predict(analysis.features)
@@ -169,4 +178,5 @@ class PostureInference:
             "reason": None,
             "prediction": prediction,
             "features": analysis.features,
+            "frame": annotated_frame,
         }
