@@ -42,4 +42,28 @@ QPushButton:pressed {{
 QLabel {{
     background-color: transparent;
 }}
+
+QLabel#sectionTitle {{
+    font-size: 17px;
+    font-weight: bold;
+    color: #A0A7B2;
+    letter-spacing: 1px;
+}}
+
+QLabel#postureStatus {{
+    font-size: 34px;
+    font-weight: bold;
+    color: #8BC5A0;
+}}
+
+QLabel#confidenceLabel {{
+    font-size: 20px;
+    color: #F1F3F5;
+}}
+
+QPushButton {{
+    font-size: 21px;
+    font-weight: bold;
+    min-height: 75px;
+}}
 """
