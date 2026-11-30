@@ -67,6 +67,7 @@ def print_invalid_status(reason, fps, processing_time, invalid_count):
     print("=" * 48)
 
 
+
 def main():
     print_header()
     print("\nInitializing posture detection...")
@@ -74,6 +75,17 @@ def main():
 
     try:
         with PostureInference() as inference:
+
+            if not inference.load_calibration():
+                print("\nNo valid calibration profile found.")
+                print("Please sit in your normal, comfortable working posture.")
+                print("Collecting calibration samples...\n")
+
+                def show_progress(current, total):
+                    print(f"\rCalibration progress: {current}/{total}", end="", flush=True)
+
+                inference.calibrate(progress_callback=show_progress)
+                print("\nCalibration complete.")
 
             print("\nInference engine ready.")
             print_calibration(inference.calibration)
@@ -99,12 +111,10 @@ def main():
                 ) * 1000
 
                 frame_count += 1
+                latest_result = result
 
-                if result["is_valid"]:
-                    latest_result = result
-                else:
+                if not result["is_valid"]:
                     invalid_count += 1
-                    latest_result = result
 
                 elapsed = frame_end - report_start
 
@@ -139,3 +149,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

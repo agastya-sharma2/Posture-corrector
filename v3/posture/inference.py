@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from camera.camera_manager import CameraManager
 from vision.movenet import MoveNet
@@ -28,6 +28,8 @@ PROFILE_PATH = PROJECT_ROOT / "data" / "profiles" / "default.json"
 
 CONFIDENCE_THRESHOLD = 0.25
 
+class CalibrationCancelled(Exception):
+    """Raised when calibration is cancelled before completion."""
 
 class PostureInference:
 
@@ -40,7 +42,7 @@ class PostureInference:
         self.is_running = False
 
     def start(self):
-        """Initialize all components and prepare for inference."""
+        """Initialize the model and camera without starting calibration."""
 
         if self.is_running:
             return
@@ -57,45 +59,38 @@ class PostureInference:
 
         try:
             self.camera.start()
-
-            self.calibration = self._load_or_create_calibration()
-
             self.is_running = True
-            print("Posture inference engine started.")
+            print("Posture inference engine initialized.")
 
         except Exception:
             self.camera.stop()
             self.camera = None
             raise
 
-    def stop(self):
-        """Release camera resources and stop inference."""
 
-        if self.camera is not None:
-            self.camera.stop()
-            self.camera = None
+    def calibrate(
+        self,
+        progress_callback: Optional[Callable[[int, int], None]] = None,
+        cancel_callback: Optional[Callable[[], bool]] = None,
+    ):
+        """Collect posture samples, create a calibration, and save it."""
 
-        self.is_running = False
-        print("Posture inference engine stopped.")
+        if not self.is_running:
+            raise RuntimeError(
+                "Inference engine is not initialized. Call start() first."
+            )
 
-    def __enter__(self):
-        self.start()
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        self.stop()
-    
-    def _calibrate(self):
         collector = CalibrationCollector(
             target_samples=10,
             min_samples=5
         )
 
-        print("\nCalibration starting.")
-        print("Sit in your normal, comfortable working posture.")
-        print("Collecting 10 valid samples...\n")
-
         while not collector.is_complete():
+
+            # Check for cancellation before capturing another frame.
+            if cancel_callback is not None and cancel_callback():
+                raise CalibrationCancelled("Calibration was cancelled.")
+
             frame = self.camera.capture_frame()
             landmarks = self.pose_detector.detect(frame)
 
@@ -113,27 +108,66 @@ class PostureInference:
             ]
 
             if collector.add_sample(angles):
-                print(f"Accepted sample: {len(collector.samples)}/10")
-            else:
-                print("Invalid sample. Trying again.")
+                if progress_callback is not None:
+                    progress_callback(
+                        len(collector.samples),
+                        collector.target_samples
+                    )
 
-        return collector.get_calibration()
-    
-    def _load_or_create_calibration(self):
-        if PROFILE_PATH.exists() and PROFILE_PATH.stat().st_size > 0:
-            try:
-                calibration, _settings = load_profile(PROFILE_PATH)
-                print("Existing calibration loaded.")
-                return calibration
+        # Check once more before saving.
+        if cancel_callback is not None and cancel_callback():
+            raise CalibrationCancelled("Calibration was cancelled.")
 
-            except (ValueError, KeyError, json.JSONDecodeError) as error:
-                print(f"Could not load profile: {error}")
+        calibration = collector.get_calibration()
 
-        calibration = self._calibrate()
+        # Only replace the existing profile after successful collection.
         save_profile(PROFILE_PATH, calibration)
 
-        print("Calibration saved.")
+        self.calibration = calibration
+        self.smoother = PredictionSmoother(window_size=5)
+
+        print("Calibration completed and saved.")
+
         return calibration
+
+
+    def load_calibration(self):
+        """Load an existing calibration profile if one is available."""
+
+        if not self.is_running:
+            raise RuntimeError(
+                "Inference engine is not initialized. Call start() first."
+            )
+
+        if not PROFILE_PATH.exists() or PROFILE_PATH.stat().st_size == 0:
+            return False
+
+        try:
+            calibration, _settings = load_profile(PROFILE_PATH)
+            self.calibration = calibration
+            print("Existing calibration loaded.")
+            return True
+
+        except (ValueError, KeyError, json.JSONDecodeError) as error:
+            print(f"Could not load profile: {error}")
+            return False
+
+    def stop(self):
+        """Release camera resources and stop inference."""
+
+        if self.camera is not None:
+            self.camera.stop()
+            self.camera = None
+
+        self.is_running = False
+        print("Posture inference engine stopped.")
+
+    def __enter__(self):
+        self.start()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.stop()
 
     def process_frame(self):
         """Capture and analyze one frame, returning structured results."""
@@ -141,6 +175,11 @@ class PostureInference:
         if not self.is_running:
             raise RuntimeError(
                 "Inference engine is not running. Call start() first."
+            )
+
+        if self.calibration is None:
+            raise RuntimeError(
+                "Calibration is required before posture monitoring."
             )
 
         frame = self.camera.capture_frame()
