@@ -1,2 +1,34 @@
+
+# Python virtual environments
 .venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE and OS files
+.idea/
+.vscode/
 .DS_Store
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files and logs
+*.log
+*.tmp
+
+# Local participant data and collected datasets
+v3/data/profiles/
+v3/data/datasets/*.csv
+v3/data/test/
+
+# Temporary debug images
+v3/calibration_debug.jpg
+v3/capture.jpg
+v3/debug_*.jpg
+v3/test.jpg

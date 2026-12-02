@@ -1,134 +1,77 @@
 # Posture Corrector
 
-A posture-monitoring application that uses computer vision to detect poor posture while you work. Built with Python, OpenCV, and MediaPipe, this project analyzes your body position and helps you maintain better sitting habits.
+A computer-vision and machine-learning project exploring real-time posture monitoring.
 
-## Features
+Posture Corrector began as a Python application using OpenCV and MediaPipe to detect sitting posture. It has since evolved into a Raspberry Pi-based system using MoveNet and a custom-trained machine-learning classifier.
 
-* Real-time posture monitoring using computer vision
-* Detects poor posture using body landmarks from MediaPipe
-* Two available versions:
+## Current Version
 
-  * **v1:** Analyzes a side-view of you sitting at your desk
-  * **v2:** Uses your phone camera through DroidCam for live posture monitoring
-* Built with:
+### v3 — Raspberry Pi Posture Monitor
 
-  * Python
-  * OpenCV
-  * MediaPipe
+The latest version runs on a Raspberry Pi with a camera and touchscreen display.
 
----
+**Features:**
+- Real-time upper-body pose estimation using MoveNet Thunder.
+- Machine-learning posture classification.
+- Three posture categories: neutral, forward head, and slouched.
+- Personalized posture calibration.
+- Fullscreen touchscreen interface.
+- Temporal prediction smoothing.
 
-# Versions
+**Hardware:**
+- Raspberry Pi 4 (4 GB RAM)
+- Raspberry Pi Camera Module 3
+- Raspberry Pi 5-inch touchscreen
 
-## v1 — Side View Posture Detection
+For installation instructions, technical details, model evaluation, and testing information, see the **[v3 documentation](v3/README.md)**.
 
-Version 1 analyzes a side-view image or video of you working at a desk.
+## Previous Versions
 
-### Setup
+The original implementations are preserved in the `legacy/` directory.
 
-1. Clone the repository:
+| Version | Description | Technology |
+|---|---|---|
+| v1 | Side-view posture detection | Python, OpenCV, MediaPipe |
+| v2 | Live posture monitoring using a phone camera | Python, OpenCV, MediaPipe, DroidCam |
+| v3 | Raspberry Pi-based real-time posture monitoring | Python, MoveNet, OpenCV, scikit-learn |
 
-```bash
-git clone https://github.com/agastya-sharma2/Posture-corrector.git
-cd Posture-Corrector
-```
+These versions document the development and evolution of the project.
 
-2. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-3. Place your side-view image/video of yourself working at a desk in the same folder as the program.
-
-4. Run the project:
-
-```bash
-python3 PostureCorrector_v1.py
-```
-
----
-
-## v2 — Live Posture Monitoring with DroidCam
-
-Version 2 uses your phone as a wireless camera through the DroidCam application.
-
-### Requirements
-
-* DroidCam installed on your phone
-* Phone and computer connected to the same network
-* DroidCam IP address and port number
-
-### Setup
-
-1. Install the required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-2. Install and open DroidCam on your phone.
-
-3. Copy the IP address and port provided by the app.
-
-4. Setup your phone so that it sees your wrist, elbow, shoulder, and face from a side view.
- 
-5. Go into the program and type in your phone's ip into the CAMERA_URL constant
-
-Example:
-```python
-CAMERA_URL = "http://10.0.0.246:4747/video"
-```
-  It is a good idea to first navigate to this url in your browser to make sure the camera feed works.
-
-6. Run the project:
-
-```bash
-python3 PostureCorrector_v2.py
-```
-
-The program will connect to your phone camera and use the live video feed for posture detection.
-
----
-
-# Project Structure
+## Repository Structure
 
 ```text
-Posture-Corrector/
+Posture-corrector-pi/
+├── legacy/
+│   ├── PostureCorrector_v1.py
+│   ├── PostureCorrector_v2.py
+│   ├── ClickError.wav
+│   └── requirements.txt
 │
-├── PostureCorrector_v1.py
+├── v3/
+│   ├── camera/
+│   ├── data/
+│   ├── ml/
+│   ├── models/
+│   ├── posture/
+│   ├── scripts/
+│   ├── tests/
+│   ├── ui/
+│   ├── vision/
+│   ├── main.py
+│   ├── collect_data.py
+│   ├── requirements.txt
+│   └── README.md
 │
-├── PostureCorrector_v2.py
-│
-├── ClickError.wav
-|
-├── requirements.txt
-│
+├── LICENSE
 └── README.md
 ```
----
 
-# Screenshots / Demonstrations
+## Project Goals
 
-Coming soon.
+The goal of this project is to explore how affordable hardware, computer vision, and machine learning can be combined to create an accessible posture-awareness tool.
 
----
+This is an educational project, not a medical diagnostic or treatment device.
 
-# Future Improvements
+## License
 
-Potential improvements:
-
-* [ ] Add screenshots and demonstrations
-* [ ] Improve posture detection accuracy
-* [ ] Add more posture metrics
-* [ ] Add user configuration options
-* [ ] Improve documentation
-
----
-
-# Contributing
-
-Contributions, suggestions, and improvements are welcome.
-
-A contribution guide will be added in the future.
-
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

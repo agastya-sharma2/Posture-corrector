@@ -1,0 +1,18 @@
+# Core computer vision and inference
+numpy
+opencv-python
+ai-edge-litert
+
+# Machine learning
+scikit-learn
+joblib
+
+# Data analysis and visualization
+pandas
+matplotlib
+
+# System monitoring
+psutil
+
+# Testing
+pytest
