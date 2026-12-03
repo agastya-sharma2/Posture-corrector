@@ -10,6 +10,8 @@ The system uses a Raspberry Pi camera to capture the user's upper body, estimate
 
 The application provides a touchscreen interface for calibration and real-time posture monitoring.
 
+The interface displays the user's current posture classification in real time. It does not actively notify or alert users when poor posture is detected.
+
 ## Features
 
 - Real-time upper-body pose estimation.
@@ -19,7 +21,8 @@ The application provides a touchscreen interface for calibration and real-time p
   - Slouched
 - Personalized calibration to establish an individual's baseline posture.
 - Fullscreen touchscreen interface.
-- Visual posture feedback.
+- Continuous visual posture feedback through the touchscreen interface.
+- Passive monitoring; no audio alerts, notifications, or vibration.
 - Temporal prediction smoothing to reduce unstable classifications.
 - Local posture profile storage.
 - Automated software tests.
@@ -269,6 +272,7 @@ Potential future improvements include:
 - Conducting additional subject-independent evaluations.
 - Improving robustness to camera placement and environmental changes.
 - Expanding posture analysis and feedback options.
+- Introducing an alert system when bad posture is detected.
 
 ## Project Goal
 
